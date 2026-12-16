@@ -1,0 +1,27 @@
+Test = 3 unseen months, mean over 10 synthetic portfolios of 80 tenants
+                                   auto-posted  precision  wrong/all credits  worst precision
+Exact-match rules                        55.2%      99.3%              0.33%            97.6%
+Hand-written scorecard                   98.2%      99.6%              0.33%            99.2%
+Model + review queue                     95.3%     100.0%              0.00%           100.0%
+Model, no history (cold start)           76.4%     100.0%              0.00%           100.0%
+Model, messier data (2x noise)           88.8%     100.0%              0.00%           100.0%
+thresholds chosen: [0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5]
+weights: {'name_sim': 6.1, 'learned_payer_sim': -1.1, 'known_vpa': 7.8, 'unit_in_note': 5.5, 'exact_due': 3.0, 'due_plus_utilities': 1.9, 'part_of_due': -0.3, 'already_settled': -3.3, 'days_from_due': -2.4}
+
+UPI/CR/434284182092/VIKAS RATHORE/vikas3073@ybl/payment  Rs 4000
+  REVIEW [('D119', 'Ritu Agarwal', 0.48), ('C111', 'Vikas Rathore', 0.02), ('D103', 'Divya Rathore', 0.01)]
+
+UPI/CR/596716825525/VIVAAN/vivaan4713@oksbi/payment  Rs 10000
+  AUTO-POST [('D105', 'Vivaan Meena', 1.0), ('D108', 'Vivaan Jain', 0.1), ('A113', 'Vivaan Shekhawat', 0.04)]
+
+UPI/CR/276250694630/NEHA SAINI/neha467@okicici/  Rs 10000
+  AUTO-POST [('D120', 'Neha Saini', 1.0), ('B117', 'Neha Khan', 0.12), ('C114', 'Deepak Saini', 0.05)]
+
+UPI/CR/620672870773/VIVAAN IYER/vivaan7725@okicici/UPI  Rs 8000
+  AUTO-POST [('D107', 'Vivaan Iyer', 1.0), ('D106', 'Vivaan Nair', 0.11), ('A113', 'Vivaan Shekhawat', 0.1)]
+
+UPI/CR/480791382648//pooja4932@okhdfcbank/rent  Rs 5000
+  REVIEW [('C119', 'Pooja Verma', 0.22), ('A104', 'Arjun Gupta', 0.0), ('A112', 'Divya Khan', 0.0)]
+
+UPI/CR/355919434517/ADITYA/aditya348@oksbi/  Rs 1500
+  REVIEW [('D117', 'Aditya Saini', 0.02), ('B114', 'Aditya Jain', 0.01), ('C119', 'Pooja Verma', 0.0)]
