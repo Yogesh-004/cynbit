@@ -9,11 +9,30 @@ Matches incoming UPI and bank credits to tenants. Confident matches are auto-pos
 | Technical Approach Report | [docs/technical_approach.md](docs/technical_approach.md) |
 
 ## Run
-Python 3.10+
+Python 3.9+ (tested on Python 3.9.13)
 
     pip install -r requirements.txt
     python reconcile.py --demo
     pytest
+
+## Streamlit suggestion demo (synthetic data only)
+
+    streamlit run streamlit_app.py
+
+Upload a CSV with the columns in `data/transactions_template.csv`
+(`date,amount_inr,payer_name,payer_vpa,narration_note,bank_reference`), or load
+`data/transactions_synthetic_sample.csv`. For each transaction the demo shows
+Top-3 tenant suggestions from the existing `reconcile.py` engine, with the
+uncalibrated pair scores and feature explanations. Scores are **not**
+calibrated probabilities.
+Selecting a candidate records nothing: approval requires the explicit
+"Approve selected candidate" action, and even then only a session decision is
+recorded — **the demo writes no ledger entries and never auto-posts**.
+Duplicate-looking or reference-free transactions are flagged for review, not
+discarded. Monthly rent only: arrears, advances, split payments and
+multi-month payments are not handled. This demo has no proven real-world
+accuracy; the table below is from separate offline synthetic experiments in
+which simulated auto-posting was measured.
 
 ## Results (synthetic data)
 | Method | Auto-posted | Precision |

@@ -20,6 +20,8 @@ flowchart LR
 
 The prototype covers parsing to review decision in memory. The feed connector, database, review screen and audit log are not built.
 
+A suggestion-only Streamlit demo (`streamlit_app.py`) now lets a reviewer upload a generic rent-credit CSV (`data/transactions_template.csv`, sample in `data/transactions_synthetic_sample.csv`) and see Top-3 suggestions from this engine. It is not a production review screen: there is no database, login or ledger, approval records a session-only decision, and nothing is auto-posted. Scores shown are the model's uncalibrated pair scores and the existing `p1²/(p1+p2)` ranking heuristic, not calibrated probabilities. Duplicate-looking or reference-free transactions are flagged for review rather than discarded. The offline auto-posting experiment above remains a synthetic simulation, distinct from this demo.
+
 ## 3. Data pipeline
 - **Prototype:** synthetic narrations `UPI/CR/ref/name/vpa/note`. The generator adds truncated or missing names, changed UPI IDs, relatives paying, utilities added, two instalments and non-rent credits.
 - **Split by time:** months 1-6 train, 7-9 choose the threshold, 10-12 test. History only flows forward.
@@ -62,7 +64,7 @@ See `results.txt`; reproduce with `python reconcile.py`.
 - Zero observed errors does not mean a zero error rate.
 - The 0.5 threshold floor was set after seeing a low-score test example, so fresh data is needed.
 - Review items are assumed to be resolved correctly.
-- One credit covering several months or units, and arrears carried between months, are not handled.
+- One credit covering several months or units, arrears/advances carried between months, and split payments are not handled (in the demo, balances are not updated from uploaded rows; each row is scored against the opening monthly rent).
 - The "earlier payer names" feature has a negative weight, probably from overlap with the other identity features. It needs an ablation test.
 
 ## 8. Execution plan
