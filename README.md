@@ -17,6 +17,8 @@ Python 3.9+ (tested on Python 3.9.13)
 
 ## Streamlit suggestion demo (synthetic data only)
 
+**Live demo:** https://cynbit-4u7f8e5z4jgsqpksdxqdoa.streamlit.app/
+
     streamlit run streamlit_app.py
 
 Upload a CSV with the columns in `data/transactions_template.csv`
