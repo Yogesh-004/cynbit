@@ -1060,13 +1060,22 @@ def _render_hub_landing():
         with tcol:
             st.markdown('<div class="deliv-num">04</div>', unsafe_allow_html=True)
             st.markdown('<div class="deliv-title">GitHub Repository</div>', unsafe_allow_html=True)
-            st.markdown(_pill("Pending publication", "pill-warn"), unsafe_allow_html=True)
-            st.markdown(
-                '<p class="deliv-desc" style="min-height:0">Public source repository with README, '
-                "reports and code. No URL is shown until publication is confirmed — this local "
-                "demo has no configured remote.</p>",
-                unsafe_allow_html=True,
-            )
+            repo_url = github_repo_url()
+            if repo_url:
+                st.markdown(_pill("Published · Public repository", "pill-ok"), unsafe_allow_html=True)
+                st.markdown(
+                    f'<p class="deliv-desc" style="min-height:0">Public source repository with README, '
+                    f'reports and code at {_esc(repo_url.replace("https://", ""))}.</p>',
+                    unsafe_allow_html=True,
+                )
+            else:
+                st.markdown(_pill("Pending publication", "pill-warn"), unsafe_allow_html=True)
+                st.markdown(
+                    '<p class="deliv-desc" style="min-height:0">Public source repository with README, '
+                    "reports and code. No URL is shown until publication is confirmed — this local "
+                    "demo has no configured remote.</p>",
+                    unsafe_allow_html=True,
+                )
         with acol:
             st.button(
                 "View details",
@@ -1185,18 +1194,32 @@ def _render_poc_preview():
 def _render_github_preview():
     _hub_back_button()
     st.title("GitHub Repository")
-    st.markdown(_pill("Pending publication", "pill-warn"), unsafe_allow_html=True)
-    with st.container(border=True):
-        st.markdown(
-            "The public repository link will appear here after publication. Until then, no URL "
-            "is shown — this local demo has no configured remote and inventing an address would "
-            "mislead reviewers."
-        )
-        st.markdown(
-            "To enable it, set `GITHUB_REPO_URL` in `streamlit_app.py` to the confirmed public "
-            "repository URL. The hub then automatically shows links to the repository and its README."
-        )
-        st.button("GitHub repository — pending publication", disabled=True, use_container_width=True)
+    repo_url = github_repo_url()
+    if repo_url:
+        st.markdown(_pill("Published · Public repository", "pill-ok"), unsafe_allow_html=True)
+        with st.container(border=True):
+            st.markdown(
+                "This repository is public. Open the source, README, reports and demo code directly: "
+                f"`{_esc(repo_url)}`"
+            )
+            link_cols = st.columns([1, 1], gap="large")
+            with link_cols[0]:
+                st.link_button("View public repository ↗", repo_url, use_container_width=True)
+            with link_cols[1]:
+                st.link_button("README on GitHub ↗", github_readme_url(), use_container_width=True)
+    else:
+        st.markdown(_pill("Pending publication", "pill-warn"), unsafe_allow_html=True)
+        with st.container(border=True):
+            st.markdown(
+                "The public repository link will appear here after publication. Until then, no URL "
+                "is shown — this local demo has no configured remote and inventing an address would "
+                "mislead reviewers."
+            )
+            st.markdown(
+                "To enable it, set `GITHUB_REPO_URL` in `streamlit_app.py` to the confirmed public "
+                "repository URL. The hub then automatically shows links to the repository and its README."
+            )
+            st.button("GitHub repository — pending publication", disabled=True, use_container_width=True)
     _hub_back_button("hub-back-bottom")
 
 
