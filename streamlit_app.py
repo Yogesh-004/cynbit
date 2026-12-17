@@ -31,10 +31,9 @@ TEMPLATE_COLUMNS = [
 ]
 REQUIRED_COLUMNS = ["date", "amount_inr"]
 
-# Populated after public publication (Settings will enable the hub's GitHub
-# links). Intentionally empty while no remote is configured — the hub must
-# never invent a repository URL.
-GITHUB_REPO_URL = ""
+# Confirmed public repository (published 17 Dec 2026). The hub's GitHub and
+# README links derive from this single configuration value.
+GITHUB_REPO_URL = "https://github.com/Yogesh-004/cynbit"
 
 FEATURE_LABELS = {
     "name_sim": "Payer name similarity to the tenant name",
