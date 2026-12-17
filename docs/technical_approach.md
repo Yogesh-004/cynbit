@@ -30,37 +30,37 @@ The repository contains three layers, all deterministic and dependency-light (nu
 
 ```mermaid
 flowchart LR
-  A[Synthetic generator<br/>reconcile.make_tenants / make_month] --> B[Pairwise features<br/>reconcile.features, 9 features]
-  L[(In-memory State: VPA/payer history,<br/>paid per tenant-month)] --> B
-  B --> C[Logistic regression<br/>reconcile.train]
-  C --> D[engine.rank: Top-3 +<br/>heuristic p1²/(p1+p2)]
-  D --> E{Demo decision}
-  E -->|human approves| F[Session balances update<br/>for later rows in file]
-  E -->|flags / unsure| G[Review queue in UI]
-  H[CSV upload / synthetic sample] --> B
-  F --> I[Closeout CSV download<br/>build_report_csv]
+  A["Synthetic generator<br/>reconcile.make_tenants / make_month"] --> B["Pairwise features<br/>reconcile.features, 9 features"]
+  L[("In-memory State: VPA/payer history,<br/>paid per tenant-month")] --> B
+  B --> C["Logistic regression<br/>reconcile.train"]
+  C --> D["engine.rank: Top-3 +<br/>heuristic p1²/(p1+p2)"]
+  D --> E{"Demo decision"}
+  E -->|human approves| F["Session balances update<br/>for later rows in file"]
+  E -->|flags / unsure| G["Review queue in UI"]
+  H["CSV upload / synthetic sample"] --> B
+  F --> I["Closeout CSV download<br/>build_report_csv"]
 ```
 
 - **`reconcile.py`** — seeded synthetic generator (80 tenants default; truncated/missing names, changed VPAs, relatives paying, utilities added, instalments, non-rent credits); `State.learn()` accumulates VPA→tenant, payer-name and paid-per-(tenant, month) history; `features()` computes 9 pairwise features (§6); `train()` fits logistic regression on tenant–transaction pairs over months 1–6 with history flowing strictly forward; `rank()` returns Top-3 by pairwise `predict_proba` plus the heuristic `p1²/(p1+p2)`. Offline `experiment()` chooses a threshold on validation months 7–9 and reports on months 10–12 (`results.txt`).
 - **`streamlit_app.py`** — generic CSV template (`date, amount_inr` required, whole rupees only — fractional amounts are rejected, never truncated; payer/VPA/note/reference optional), narration reconstruction compatible with the engine parser, duplicate/missing-reference flagging, Assessment Hub, and the review UI. Session reconciliation copies the trained `State` per row (`engine.copy_state`) and learns only **explicitly approved** earlier rows into the copy — selection alone never updates anything, the cached state is never mutated, and all decisions live in Streamlit session state only.
 - **Closeout export** — `build_report_csv()` derives statuses, opening rent, session-approved totals, remaining and excess from current decisions on every rerun (reassignment/reversal safe), plus a summary count panel. It is a session snapshot, not an accounting record.
-- **Tests** — 37 passing (engine, CSV/session/report logic, hub assets). No database, authentication, bank integration, background jobs, or persistence exist today.
+- **Tests** — 40 passing (engine, CSV/session/report logic, hub assets, AppTest approval-workflow regressions). No database, authentication, bank integration, background jobs, or persistence exist today.
 
 ## 2. Proposed production architecture
 
 ```mermaid
 flowchart LR
-  A[Ingestion<br/>CSV now; feeds/PDF later] --> B[Schema validation<br/>reject-or-flag, never truncate]
-  B --> C[Normalization<br/>names, VPAs, refs, amounts in paise]
-  C --> D[Extraction<br/>payer / reference / unit hints]
-  D --> E[Candidate generation<br/>blocking with measured recall]
-  E --> F[Feature engineering<br/>versioned feature set]
-  F --> G[Candidate ranking<br/>model registry version]
-  G --> H[Confidence & ambiguity<br/>calibrated prob + margin]
-  H -->|confident| I[Human review queue<br/>evidence-first UI]
+  A["Ingestion<br/>CSV now; feeds/PDF later"] --> B["Schema validation<br/>reject-or-flag, never truncate"]
+  B --> C["Normalization<br/>names, VPAs, refs, amounts in paise"]
+  C --> D["Extraction<br/>payer / reference / unit hints"]
+  D --> E["Candidate generation<br/>blocking with measured recall"]
+  E --> F["Feature engineering<br/>versioned feature set"]
+  F --> G["Candidate ranking<br/>model registry version"]
+  G --> H["Confidence and ambiguity<br/>calibrated prob + margin"]
+  H -->|confident| I["Human review queue<br/>evidence-first UI"]
   H -->|uncertain| I
-  I -->|explicit approval| J[Ledger integration<br/>idempotent, reversible]
-  J --> K[Audit log & monitoring]
+  I -->|explicit approval| J["Ledger integration<br/>idempotent, reversible"]
+  J --> K["Audit log and monitoring"]
   K -.labels/corrections.-> F
 ```
 
